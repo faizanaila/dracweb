@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🧛 Nail's Mood Check 🧛</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Creepster&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --blood:#6F1D1B;--gold:#BB9457;--dark:#432818;--caramel:#99582A;--cream:#FFE6A7;
+  --night:#12080a;--purple:#2d1230;--fog:#1a0d1e;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--night);font-family:'Nunito',sans-serif;overflow:hidden}
+
+/* BG STARS */
+.star-field{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.s{position:absolute;background:#fff;border-radius:50%;animation:twink var(--d) ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes twink{0%{opacity:.1;transform:scale(.6)}100%{opacity:.95;transform:scale(1.2)}}
+
+/* BATS */
+.bat-layer{position:fixed;inset:0;pointer-events:none;z-index:1}
+.bat{position:absolute;font-size:var(--sz);animation:batfly var(--bd) linear var(--bdelay) infinite;opacity:.7}
+@keyframes batfly{
+  0%{transform:translateX(-80px) translateY(0) scaleX(1)}
+  25%{transform:translateX(25vw) translateY(-30px) scaleX(-1)}
+  50%{transform:translateX(55vw) translateY(10px) scaleX(1)}
+  75%{transform:translateX(80vw) translateY(-20px) scaleX(-1)}
+  100%{transform:translateX(110vw) translateY(0) scaleX(1)}
+}
+
+/* MOON */
+.moon{position:fixed;top:30px;right:60px;width:80px;height:80px;
+  background:radial-gradient(circle at 35% 35%,#ffe6a7,#bb9457);
+  border-radius:50%;box-shadow:0 0 40px rgba(187,148,87,.5),0 0 80px rgba(187,148,87,.2);
+  z-index:1;animation:moonpulse 4s ease-in-out infinite}
+.moon::before{content:'';position:absolute;width:22px;height:22px;background:var(--night);border-radius:50%;top:14px;left:26px;opacity:.6}
+@keyframes moonpulse{0%,100%{box-shadow:0 0 40px rgba(187,148,87,.5),0 0 80px rgba(187,148,87,.2)}50%{box-shadow:0 0 60px rgba(187,148,87,.8),0 0 120px rgba(187,148,87,.4)}}
+
+/* FOG */
+.fog{position:fixed;bottom:0;left:0;right:0;height:180px;background:linear-gradient(to top,rgba(45,18,48,.6),transparent);z-index:1;pointer-events:none;animation:fogdrift 8s ease-in-out infinite alternate}
+@keyframes fogdrift{from{transform:scaleX(1) translateX(0)}to{transform:scaleX(1.05) translateX(-2%)}}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;opacity:0;pointer-events:none;transition:opacity .5s ease}
+.screen.active{opacity:1;pointer-events:all}
+
+/* DRAC MASCOT */
+.drac-bounce{animation:dracbounce 1.8s ease-in-out infinite}
+.drac-talk{animation:dracbounce 1.8s ease-in-out infinite}
+.drac-happy{animation:drachappy .6s ease-in-out infinite alternate}
+.drac-sad{animation:dracsad 2s ease-in-out infinite}
+@keyframes dracbounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes drachappy{from{transform:translateY(0) rotate(-5deg) scale(1)}to{transform:translateY(-18px) rotate(5deg) scale(1.05)}}
+@keyframes dracsad{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+
+/* SPEECH BUBBLE */
+.bubble{position:relative;background:var(--cream);border:3px solid var(--dark);border-radius:20px;padding:14px 20px;font-family:'Nunito',sans-serif;font-weight:800;font-size:clamp(.9rem,2.5vw,1.1rem);color:var(--dark);text-align:center;max-width:300px;box-shadow:4px 4px 0 var(--dark);line-height:1.5}
+.bubble::after{content:'';position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid var(--dark)}
+.bubble::before{content:'';position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:15px solid var(--cream);z-index:1}
+
+/* SCREEN 1 — INTRO */
+#s1{background:radial-gradient(ellipse at 30% 20%,#3a1040 0%,var(--night) 60%)}
+.intro-stack{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;padding:0 20px}
+.game-badge{font-family:'Fredoka One',cursive;font-size:.8rem;color:var(--cream);background:var(--blood);padding:4px 16px;border-radius:100px;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--gold);margin-bottom:10px;box-shadow:3px 3px 0 var(--dark)}
+.game-title{font-family:'Fredoka One',cursive;font-size:clamp(2.2rem,7vw,3.8rem);color:var(--cream);line-height:1;margin-bottom:6px;text-shadow:4px 4px 0 var(--blood),6px 6px 0 var(--dark);letter-spacing:.02em}
+.game-title span{color:var(--gold)}
+.game-sub{font-size:1rem;font-weight:700;color:var(--cream);opacity:.7;margin-bottom:28px}
+.btn-main{font-family:'Fredoka One',cursive;font-size:1.3rem;color:var(--cream);background:linear-gradient(135deg,var(--blood),#9b2020);border:3px solid var(--dark);padding:14px 48px;border-radius:100px;cursor:pointer;letter-spacing:.05em;box-shadow:4px 4px 0 var(--dark);transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.btn-main::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.12),transparent)}
+.btn-main:hover{transform:translate(-2px,-3px);box-shadow:6px 7px 0 var(--dark)}
+.btn-main:active{transform:translate(2px,1px);box-shadow:2px 3px 0 var(--dark)}
+.hp-bar{display:flex;gap:8px;margin-bottom:20px}
+.hp-heart{font-size:1.4rem;animation:heartbeat 1s ease-in-out infinite;animation-delay:calc(var(--i)*.2s)}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+/* SCREEN 2 — MOOD */
+#s2{background:radial-gradient(ellipse at 70% 30%,#2d1230,var(--night))}
+.q-card{background:rgba(30,10,20,.85);border:3px solid var(--gold);border-radius:24px;padding:36px 32px 32px;max-width:480px;width:92vw;text-align:center;box-shadow:6px 6px 0 var(--dark),0 0 60px rgba(111,29,27,.3);position:relative}
+.q-card::before{content:'🩸 🦇 🩸';position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:1.4rem;background:var(--night);padding:0 10px;letter-spacing:6px}
+.q-title{font-family:'Fredoka One',cursive;font-size:clamp(1.6rem,5vw,2.4rem);color:var(--cream);margin:16px 0 8px;line-height:1.2}
+.q-title span{color:var(--gold)}
+.q-sub{font-size:.95rem;font-weight:600;color:var(--cream);opacity:.6;margin-bottom:28px;line-height:1.6}
+.mood-grid{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.mood-card{width:140px;border:3px solid var(--dark);border-radius:20px;padding:20px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:'Fredoka One',cursive;font-size:1rem;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s;position:relative;overflow:hidden}
+.mood-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.08),transparent)}
+.mood-card.good{background:linear-gradient(145deg,var(--caramel),#7a3810);color:var(--cream);box-shadow:4px 4px 0 #5a2808}
+.mood-card.bad{background:linear-gradient(145deg,var(--blood),#4a1010);color:var(--cream);box-shadow:4px 4px 0 #3a0808}
+.mood-card:hover{transform:translateY(-8px) scale(1.05);box-shadow:6px 12px 0 var(--dark)!important}
+.mood-card:active{transform:translateY(2px);box-shadow:2px 2px 0 var(--dark)!important}
+.mood-emoji{font-size:3rem;line-height:1;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.4))}
+.mood-label{letter-spacing:.04em}
+.mood-desc{font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:700;opacity:.75;line-height:1.3;text-align:center}
+
+/* SCREEN 3A — HAPPY */
+#s3a{background:radial-gradient(ellipse at 50% 40%,#3a1520,var(--night))}
+.happy-scene{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;padding:0 20px}
+.h-title{font-family:'Fredoka One',cursive;font-size:clamp(2rem,6vw,3.2rem);color:var(--cream);text-shadow:3px 3px 0 var(--blood),5px 5px 0 var(--dark);margin:10px 0 8px;line-height:1.1}
+.h-title span{color:var(--gold)}
+.h-sub{font-size:.95rem;font-weight:700;color:var(--cream);opacity:.7;margin-bottom:24px;line-height:1.7;max-width:340px}
+.coins{position:fixed;inset:0;pointer-events:none;z-index:6}
+.coin{position:absolute;font-size:var(--csz);top:-30px;left:var(--cx);animation:coinfall var(--cd) ease-in var(--cdl) both}
+@keyframes coinfall{0%{opacity:1;transform:translateY(0) rotate(0) scale(.5)}100%{opacity:.3;transform:translateY(110vh) rotate(720deg) scale(1)}}
+
+/* SCREEN 3B — SAD */
+#s3b{background:radial-gradient(ellipse at 50% 60%,#1a0a28,var(--night))}
+.sad-scene{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;padding:0 20px}
+.s-title{font-family:'Fredoka One',cursive;font-size:clamp(1.8rem,5vw,2.8rem);color:var(--cream);text-shadow:3px 3px 0 var(--blood),5px 5px 0 var(--dark);margin:10px 0 8px;line-height:1.2}
+.s-title span{color:var(--gold)}
+.s-sub{font-size:.95rem;font-weight:700;color:var(--cream);opacity:.7;margin-bottom:24px;line-height:1.7;max-width:340px}
+.drips{position:fixed;top:0;left:0;right:0;pointer-events:none;z-index:6;height:80px}
+.drip{position:absolute;top:0;left:var(--dx);width:var(--dw);background:linear-gradient(to bottom,var(--blood),rgba(111,29,27,0));animation:dripdown var(--dd) ease-in var(--ddl) infinite;border-radius:0 0 50% 50%}
+@keyframes dripdown{0%{height:0;opacity:1}80%{height:var(--dh);opacity:1}100%{height:var(--dh);opacity:0}}
+
+/* SCREEN 4 — SCROLL */
+#s4{background:radial-gradient(ellipse at 50% 30%,#2d1230,var(--night));overflow-y:auto;align-items:center;justify-content:flex-start;padding:24px 0 70px}
+.scroll-stage{display:flex;flex-direction:column;align-items:center;width:min(380px,92vw);gap:0}
+.scroll-title{font-family:'Fredoka One',cursive;font-size:clamp(1.3rem,4vw,1.8rem);color:var(--cream);text-shadow:2px 2px 0 var(--blood);text-align:center;margin-bottom:20px;opacity:0;transform:translateY(-16px);transition:opacity .6s,transform .6s}
+.scroll-title.show{opacity:1;transform:translateY(0)}
+.scroll-title span{color:var(--gold)}
+.scroll-wrap{position:relative;width:100%;cursor:pointer}
+.scroll-body{width:100%;background:linear-gradient(160deg,#d4a055,var(--caramel) 40%,#7a3c14);border-radius:8px;border:3px solid var(--dark);box-shadow:5px 5px 0 var(--dark),0 16px 48px rgba(0,0,0,.6);position:relative;overflow:hidden;padding:32px 24px;text-align:center}
+.scroll-body::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(0,0,0,.04) 20px,rgba(0,0,0,.04) 21px)}
+.scroll-roller{width:calc(100% + 6px);height:28px;background:linear-gradient(to bottom,#e8b870,#a06820,#c89040);border:3px solid var(--dark);border-radius:8px;position:relative;margin-left:-3px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.scroll-roller::before,.scroll-roller::after{content:'';position:absolute;top:50%;width:14px;height:14px;background:radial-gradient(circle at 40% 40%,#ffe6a7,#8a5010);border-radius:50%;border:2px solid var(--dark);transform:translateY(-50%)}
+.scroll-roller::before{left:8px}
+.scroll-roller::after{right:8px}
+.scroll-seal{width:58px;height:58px;background:radial-gradient(circle at 35% 35%,#b03030,var(--blood));border-radius:50%;border:3px solid var(--dark);display:flex;align-items:center;justify-content:center;font-size:1.8rem;box-shadow:3px 3px 0 var(--dark),0 0 20px rgba(111,29,27,.5);position:absolute;bottom:-29px;left:50%;transform:translateX(-50%);z-index:10;transition:opacity .4s,transform .4s cubic-bezier(.34,1.56,.64,1);cursor:pointer}
+.scroll-seal.pop{opacity:0;transform:translateX(-50%) scale(2.2) rotate(45deg)}
+.scroll-hint{text-align:center;margin-top:36px;font-family:'Nunito',sans-serif;font-weight:800;color:var(--gold);font-size:.92rem;letter-spacing:.05em;animation:hintpulse 1.5s ease-in-out infinite;transition:opacity .4s}
+.scroll-hint.hidden{opacity:0;pointer-events:none}
+@keyframes hintpulse{0%,100%{opacity:.4;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+.scroll-text{font-family:'Fredoka One',cursive;font-size:1.6rem;color:var(--dark);font-weight:normal;text-shadow:1px 1px 0 rgba(255,230,167,.5)}
+.scroll-sub{font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;color:var(--dark);opacity:.7}
+.letter-drop{width:96%;background:var(--cream);border:3px solid var(--dark);border-top:none;border-radius:0 0 16px 16px;overflow:hidden;max-height:0;transition:max-height 1.8s cubic-bezier(.25,.8,.25,1);box-shadow:5px 8px 0 var(--dark)}
+.letter-drop.open{max-height:900px}
+.letter-inside{padding:28px 24px 32px;opacity:0;transform:translateY(-12px);transition:opacity .7s 1.9s,transform .7s 1.9s}
+.letter-inside.show{opacity:1;transform:translateY(0)}
+.vamp-photo{width:100%;height:200px;border-radius:10px;overflow:hidden;margin-bottom:18px;border:3px solid var(--dark);box-shadow:4px 4px 0 var(--dark);position:relative;background:#1a0810}
+.vamp-photo svg{width:100%;height:100%;display:block}
+.photo-tag{position:absolute;bottom:0;left:0;right:0;background:rgba(255,230,167,.9);padding:5px 10px;font-family:'Fredoka One',cursive;font-size:.85rem;color:var(--dark);text-align:center;border-top:2px solid var(--dark)}
+.letter-date{font-family:'Fredoka One',cursive;font-size:.9rem;color:var(--caramel);margin-bottom:14px;text-align:right;border-bottom:2px dashed var(--caramel);padding-bottom:10px;opacity:.8}
+.letter-quote{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--blood);text-align:center;line-height:1.6;margin-bottom:16px;white-space:pre-line}
+.letter-body{font-family:'Nunito',sans-serif;font-weight:700;font-size:.88rem;color:#5a2010;line-height:1.9;text-align:center;border-top:2px dashed rgba(111,29,27,.2);padding-top:14px}
+.letter-sign{font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--blood);text-align:right;margin-top:12px}
+
+/* SCREEN 5 — FINAL */
+#s5{background:radial-gradient(ellipse at 50% 50%,#2a1030,var(--night))}
+.final-scene{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;padding:0 20px}
+.f-title{font-family:'Fredoka One',cursive;font-size:clamp(1.8rem,5vw,3rem);color:var(--cream);text-shadow:3px 3px 0 var(--blood),5px 5px 0 var(--dark);margin:10px 0 10px;line-height:1.1}
+.f-title span{color:var(--gold)}
+.f-sub{font-size:.95rem;font-weight:700;color:var(--cream);opacity:.65;margin-bottom:28px;line-height:1.8;max-width:320px}
+.btn-replay{font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--dark);background:linear-gradient(135deg,var(--gold),var(--caramel));border:3px solid var(--dark);padding:12px 36px;border-radius:100px;cursor:pointer;box-shadow:4px 4px 0 var(--dark);transition:transform .15s,box-shadow .15s}
+.btn-replay:hover{transform:translate(-2px,-3px);box-shadow:6px 7px 0 var(--dark)}
+.btn-replay:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--dark)}
+
+/* PROGRESS */
+.progress{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:100;background:rgba(0,0,0,.4);padding:6px 14px;border-radius:100px;border:2px solid rgba(187,148,87,.3)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);opacity:.25;transition:opacity .3s,transform .3s}
+.dot.active{opacity:1;transform:scale(1.4)}
+
+/* ANIMS */
+@keyframes popIn{0%{opacity:0;transform:scale(.5) translateY(30px)}70%{transform:scale(1.08) translateY(-5px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.pop{animation:popIn .6s cubic-bezier(.34,1.56,.64,1) both}
+.slide{animation:slideUp .6s cubic-bezier(.16,1,.3,1) both}
+.d1{animation-delay:.12s}.d2{animation-delay:.24s}.d3{animation-delay:.38s}.d4{animation-delay:.52s}
+.combo-flash{position:fixed;inset:0;background:rgba(187,148,87,.15);pointer-events:none;z-index:200;opacity:0}
+.combo-flash.flash{animation:flashanim .4s ease both}
+@keyframes flashanim{0%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="star-field" id="stars"></div>
+<div class="bat-layer" id="bats"></div>
+<div class="moon"></div>
+<div class="fog"></div>
+<div class="combo-flash" id="flash"></div>
+
+<div class="progress">
+  <div class="dot active" id="d0"></div>
+  <div class="dot" id="d1p"></div>
+  <div class="dot" id="d2p"></div>
+  <div class="dot" id="d3p"></div>
+</div>
+
+<!-- DRAC SVG reusable as inline template -->
+<template id="dracFull">
+<svg viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+  <path d="M15,80 Q20,130 10,148 L65,120 L120,148 Q110,130 115,80 Q95,110 65,105 Q35,110 15,80Z" fill="#4a1010"/>
+  <path d="M15,80 Q20,130 10,148 L65,120 L65,105 Q35,110 15,80Z" fill="#6a1818"/>
+  <rect x="32" y="72" width="66" height="55" rx="14" fill="#1a0808"/>
+  <rect x="42" y="82" width="46" height="42" rx="8" fill="#fff8e7"/>
+  <polygon points="58,90 65,95 72,90 65,85" fill="#6F1D1B"/>
+  <circle cx="65" cy="90" r="3.5" fill="#9b2525"/>
+  <ellipse cx="65" cy="48" rx="30" ry="32" fill="#FFE6A7"/>
+  <path d="M35,30 Q45,10 65,18 Q85,10 95,30 Q80,22 65,24 Q50,22 35,30Z" fill="#1a0808"/>
+  <path d="M35,40 Q22,28 26,48 Q30,56 38,52Z" fill="#FFE6A7"/>
+  <path d="M95,40 Q108,28 104,48 Q100,56 92,52Z" fill="#FFE6A7"/>
+  <path d="M35,40 Q25,33 28,46 Q32,52 37,50Z" fill="#e8c090"/>
+  <path d="M95,40 Q105,33 102,46 Q98,52 93,50Z" fill="#e8c090"/>
+  <polygon points="42,20 35,0 50,18" fill="#1a0808"/>
+  <polygon points="88,20 95,0 80,18" fill="#1a0808"/>
+  <ellipse cx="52" cy="46" rx="8" ry="9" fill="white"/>
+  <ellipse cx="78" cy="46" rx="8" ry="9" fill="white"/>
+  <circle cx="54" cy="47" r="5.5" fill="#cc2020"/>
+  <circle cx="80" cy="47" r="5.5" fill="#cc2020"/>
+  <circle cx="55" cy="46" r="2.5" fill="#1a0808"/>
+  <circle cx="81" cy="46" r="2.5" fill="#1a0808"/>
+  <circle cx="56.5" cy="44.5" r="1.2" fill="white"/>
+  <circle cx="82.5" cy="44.5" r="1.2" fill="white"/>
+  <path d="M44,36 Q52,31 60,35" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M70,35 Q78,31 86,36" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M52,62 Q65,72 78,62" stroke="#cc2020" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="60" y="63" width="5" height="8" rx="2" fill="white"/>
+  <rect x="68" y="63" width="5" height="8" rx="2" fill="white"/>
+  <ellipse cx="42" cy="57" rx="8" ry="5" fill="#e87070" opacity=".3"/>
+  <ellipse cx="88" cy="57" rx="8" ry="5" fill="#e87070" opacity=".3"/>
+</svg>
+</template>
+
+<!-- S1: INTRO -->
+<div class="screen active" id="s1">
+  <div class="intro-stack">
+    <svg class="drac-bounce" width="130" height="150" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15,80 Q20,130 10,148 L65,120 L120,148 Q110,130 115,80 Q95,110 65,105 Q35,110 15,80Z" fill="#4a1010"/>
+      <path d="M15,80 Q20,130 10,148 L65,120 L65,105 Q35,110 15,80Z" fill="#6a1818"/>
+      <rect x="32" y="72" width="66" height="55" rx="14" fill="#1a0808"/>
+      <rect x="42" y="82" width="46" height="42" rx="8" fill="#fff8e7"/>
+      <polygon points="58,90 65,95 72,90 65,85" fill="#6F1D1B"/>
+      <circle cx="65" cy="90" r="3.5" fill="#9b2525"/>
+      <ellipse cx="65" cy="48" rx="30" ry="32" fill="#FFE6A7"/>
+      <path d="M35,30 Q45,10 65,18 Q85,10 95,30 Q80,22 65,24 Q50,22 35,30Z" fill="#1a0808"/>
+      <path d="M35,40 Q22,28 26,48 Q30,56 38,52Z" fill="#FFE6A7"/>
+      <path d="M95,40 Q108,28 104,48 Q100,56 92,52Z" fill="#FFE6A7"/>
+      <path d="M35,40 Q25,33 28,46 Q32,52 37,50Z" fill="#e8c090"/>
+      <path d="M95,40 Q105,33 102,46 Q98,52 93,50Z" fill="#e8c090"/>
+      <polygon points="42,20 35,0 50,18" fill="#1a0808"/>
+      <polygon points="88,20 95,0 80,18" fill="#1a0808"/>
+      <ellipse cx="52" cy="46" rx="8" ry="9" fill="white"/>
+      <ellipse cx="78" cy="46" rx="8" ry="9" fill="white"/>
+      <circle cx="54" cy="47" r="5.5" fill="#cc2020"/>
+      <circle cx="80" cy="47" r="5.5" fill="#cc2020"/>
+      <circle cx="55" cy="46" r="2.5" fill="#1a0808"/>
+      <circle cx="81" cy="46" r="2.5" fill="#1a0808"/>
+      <circle cx="56.5" cy="44.5" r="1.2" fill="white"/>
+      <circle cx="82.5" cy="44.5" r="1.2" fill="white"/>
+      <path d="M44,36 Q52,31 60,35" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M70,35 Q78,31 86,36" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M52,62 Q65,72 78,62" stroke="#cc2020" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="60" y="63" width="5" height="8" rx="2" fill="white"/>
+      <rect x="68" y="63" width="5" height="8" rx="2" fill="white"/>
+      <ellipse cx="42" cy="57" rx="8" ry="5" fill="#e87070" opacity=".3"/>
+      <ellipse cx="88" cy="57" rx="8" ry="5" fill="#e87070" opacity=".3"/>
+    </svg>
+    <div style="height:14px"></div>
+    <div class="bubble pop d1">Heyy i'm Naila <b>Count Dracuween</b> 🧛<br>One and Only</div>
+    <div style="height:20px"></div>
+    <div class="hp-bar pop d2">
+      <span class="hp-heart" style="--i:0">🩸</span>
+      <span class="hp-heart" style="--i:1">🩸</span>
+      <span class="hp-heart" style="--i:2">🩸</span>
+    </div>
+    <div class="game-badge pop d2">⚰️ Nail's Mood Check ⚰️</div>
+    <h1 class="game-title pop d3">How's<br><span>YoUr DAy?</span></h1>
+    <p class="game-sub pop d4">*i'll wait while hugging juniorr HAHA*</p>
+    <button class="btn-main pop d4" onclick="doFlash();setTimeout(()=>goTo(2),300)">🦇 Let's Go! 🦇</button>
+  </div>
+</div>
+
+<!-- S2: MOOD -->
+<div class="screen" id="s2">
+  <div class="q-card">
+    <div style="display:flex;justify-content:center;margin-bottom:16px">
+      <svg class="drac-talk" width="75" height="88" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15,80 Q20,130 10,148 L65,120 L120,148 Q110,130 115,80 Q95,110 65,105 Q35,110 15,80Z" fill="#4a1010"/>
+        <path d="M15,80 Q20,130 10,148 L65,120 L65,105 Q35,110 15,80Z" fill="#6a1818"/>
+        <rect x="32" y="72" width="66" height="55" rx="14" fill="#1a0808"/>
+        <rect x="42" y="82" width="46" height="42" rx="8" fill="#fff8e7"/>
+        <polygon points="58,90 65,95 72,90 65,85" fill="#6F1D1B"/>
+        <circle cx="65" cy="90" r="3.5" fill="#9b2525"/>
+        <ellipse cx="65" cy="48" rx="30" ry="32" fill="#FFE6A7"/>
+        <path d="M35,30 Q45,10 65,18 Q85,10 95,30 Q80,22 65,24 Q50,22 35,30Z" fill="#1a0808"/>
+        <path d="M35,40 Q22,28 26,48 Q30,56 38,52Z" fill="#FFE6A7"/>
+        <path d="M95,40 Q108,28 104,48 Q100,56 92,52Z" fill="#FFE6A7"/>
+        <path d="M35,40 Q25,33 28,46 Q32,52 37,50Z" fill="#e8c090"/>
+        <path d="M95,40 Q105,33 102,46 Q98,52 93,50Z" fill="#e8c090"/>
+        <polygon points="42,20 35,0 50,18" fill="#1a0808"/>
+        <polygon points="88,20 95,0 80,18" fill="#1a0808"/>
+        <ellipse cx="52" cy="46" rx="8" ry="9" fill="white"/>
+        <ellipse cx="78" cy="46" rx="8" ry="9" fill="white"/>
+        <circle cx="54" cy="47" r="5.5" fill="#cc2020"/>
+        <circle cx="80" cy="47" r="5.5" fill="#cc2020"/>
+        <circle cx="55" cy="46" r="2.5" fill="#1a0808"/>
+        <circle cx="81" cy="46" r="2.5" fill="#1a0808"/>
+        <path d="M44,36 Q52,31 60,35" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M70,35 Q78,31 86,36" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M52,62 Q65,72 78,62" stroke="#cc2020" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <rect x="60" y="63" width="5" height="8" rx="2" fill="white"/>
+        <rect x="68" y="63" width="5" height="8" rx="2" fill="white"/>
+        <ellipse cx="42" cy="57" rx="8" ry="5" fill="#e87070" opacity=".3"/>
+        <ellipse cx="88" cy="57" rx="8" ry="5" fill="#e87070" opacity=".3"/>
+      </svg>
+    </div>
+    <h2 class="q-title slide">How Are You<br>Today, <span>?</span></h2>
+    <p class="q-sub slide d1">Dont Lie!<br>You know i can read your mind- wlee</p>
+    <div class="mood-grid">
+      <div class="mood-card good slide d2" onclick="chooseMood('good')">
+        <span class="mood-emoji">🌟</span>
+        <span class="mood-label">GOSH</span>
+        <span class="mood-desc">IS THIS HEAVEN?</span>
+      </div>
+      <div class="mood-card bad slide d3" onclick="chooseMood('bad')">
+        <span class="mood-emoji">💀</span>
+        <span class="mood-label">WTH</span>
+        <span class="mood-desc">IM DONE</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S3A: HAPPY -->
+<div class="screen" id="s3a">
+  <div class="coins" id="coins"></div>
+  <div class="happy-scene">
+    <svg class="drac-happy" width="110" height="130" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15,80 Q20,130 10,148 L65,120 L120,148 Q110,130 115,80 Q95,110 65,105 Q35,110 15,80Z" fill="#4a1010"/>
+      <path d="M15,80 Q20,130 10,148 L65,120 L65,105 Q35,110 15,80Z" fill="#6a1818"/>
+      <rect x="32" y="72" width="66" height="55" rx="14" fill="#1a0808"/>
+      <rect x="42" y="82" width="46" height="42" rx="8" fill="#fff8e7"/>
+      <polygon points="58,90 65,95 72,90 65,85" fill="#6F1D1B"/>
+      <circle cx="65" cy="90" r="3.5" fill="#9b2525"/>
+      <ellipse cx="65" cy="48" rx="30" ry="32" fill="#FFE6A7"/>
+      <path d="M35,30 Q45,10 65,18 Q85,10 95,30 Q80,22 65,24 Q50,22 35,30Z" fill="#1a0808"/>
+      <path d="M35,40 Q22,28 26,48 Q30,56 38,52Z" fill="#FFE6A7"/>
+      <path d="M95,40 Q108,28 104,48 Q100,56 92,52Z" fill="#FFE6A7"/>
+      <path d="M35,40 Q25,33 28,46 Q32,52 37,50Z" fill="#e8c090"/>
+      <path d="M95,40 Q105,33 102,46 Q98,52 93,50Z" fill="#e8c090"/>
+      <polygon points="42,20 35,0 50,18" fill="#1a0808"/>
+      <polygon points="88,20 95,0 80,18" fill="#1a0808"/>
+      <path d="M44,44 Q52,36 60,44" stroke="#1a0808" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M70,44 Q78,36 86,44" stroke="#1a0808" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M48,60 Q65,78 82,60" stroke="#cc2020" stroke-width="2.5" fill="rgba(180,50,50,.15)" stroke-linecap="round"/>
+      <rect x="60" y="61" width="5" height="9" rx="2" fill="white"/>
+      <rect x="68" y="61" width="5" height="9" rx="2" fill="white"/>
+      <ellipse cx="42" cy="57" rx="10" ry="6" fill="#e87070" opacity=".5"/>
+      <ellipse cx="88" cy="57" rx="10" ry="6" fill="#e87070" opacity=".5"/>
+      <text x="5" y="35" font-size="16">⭐</text>
+      <text x="105" y="30" font-size="14">✨</text>
+    </svg>
+    <div style="height:12px"></div>
+    <div class="bubble pop">DAMNNNNN<br>IM HAPPY TOO BTW HAHAHA</div>
+    <div style="height:12px"></div>
+    <h2 class="h-title pop d1">LEVEL UP!<br><span>You're happy i'm happy</span></h2>
+    <p class="h-sub pop d2">Cheers Up! Who's the main character today!<br>i can feel it thoooo🦇</p>
+    <button class="btn-main pop d3" onclick="goToScroll()">📜 Bit gift from me 📜</button>
+  </div>
+</div>
+
+<!-- S3B: SAD -->
+<div class="screen" id="s3b">
+  <div class="drips" id="drips"></div>
+  <div class="sad-scene">
+    <svg class="drac-sad" width="110" height="130" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15,80 Q20,130 10,148 L65,120 L120,148 Q110,130 115,80 Q95,110 65,105 Q35,110 15,80Z" fill="#4a1010"/>
+      <path d="M15,80 Q20,130 10,148 L65,120 L65,105 Q35,110 15,80Z" fill="#6a1818"/>
+      <rect x="32" y="72" width="66" height="55" rx="14" fill="#1a0808"/>
+      <rect x="42" y="82" width="46" height="42" rx="8" fill="#fff8e7"/>
+      <polygon points="58,90 65,95 72,90 65,85" fill="#6F1D1B"/>
+      <circle cx="65" cy="90" r="3.5" fill="#9b2525"/>
+      <ellipse cx="65" cy="48" rx="30" ry="32" fill="#FFE6A7"/>
+      <path d="M35,30 Q45,10 65,18 Q85,10 95,30 Q80,22 65,24 Q50,22 35,30Z" fill="#1a0808"/>
+      <path d="M35,40 Q22,28 26,48 Q30,56 38,52Z" fill="#FFE6A7"/>
+      <path d="M95,40 Q108,28 104,48 Q100,56 92,52Z" fill="#FFE6A7"/>
+      <path d="M35,40 Q25,33 28,46 Q32,52 37,50Z" fill="#e8c090"/>
+      <path d="M95,40 Q105,33 102,46 Q98,52 93,50Z" fill="#e8c090"/>
+      <polygon points="42,20 35,0 50,18" fill="#1a0808"/>
+      <polygon points="88,20 95,0 80,18" fill="#1a0808"/>
+      <ellipse cx="52" cy="47" rx="8" ry="9" fill="white"/>
+      <ellipse cx="78" cy="47" rx="8" ry="9" fill="white"/>
+      <circle cx="54" cy="49" r="5.5" fill="#cc2020"/>
+      <circle cx="80" cy="49" r="5.5" fill="#cc2020"/>
+      <circle cx="55" cy="48" r="2.5" fill="#1a0808"/>
+      <circle cx="81" cy="48" r="2.5" fill="#1a0808"/>
+      <path d="M44,38 Q52,43 60,38" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M70,38 Q78,43 86,38" stroke="#1a0808" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M53,66 Q65,59 77,66" stroke="#cc2020" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="60" y="60" width="5" height="8" rx="2" fill="white"/>
+      <rect x="68" y="60" width="5" height="8" rx="2" fill="white"/>
+      <ellipse cx="46" cy="59" rx="3" ry="4" fill="#4a90d9" opacity=".6"/>
+      <ellipse cx="84" cy="59" rx="3" ry="4" fill="#4a90d9" opacity=".6"/>
+    </svg>
+    <div style="height:12px"></div>
+    <div class="bubble pop">It's okay to be not okay🫂<br>i know how it feels</div>
+    <div style="height:12px"></div>
+    <h2 class="s-title pop d1">Hari <span>Gloomy</span><br>Mode: ON 🌧️</h2>
+    <p class="s-sub pop d2">Gurll, even a vampire had a bad day.<br>but i'll give you this instead🦇</p>
+    <button class="btn-main pop d3" onclick="goToScroll()">📜 Open up! 📜</button>
+  </div>
+</div>
+
+<!-- S4: SCROLL LETTER -->
+<div class="screen" id="s4">
+  <div class="scroll-stage">
+    <div class="scroll-title" id="scrollTitle">📜 <span>Rock and Roll</span> from me! 📜</div>
+    <div class="scroll-wrap" onclick="openScroll()">
+      <div class="scroll-roller"></div>
+      <div class="scroll-body">
+        <div style="position:relative;z-index:1">
+          <div class="scroll-text">🧛 For You 🧛</div>
+          <div class="scroll-sub" style="margin-top:6px">*disegel pake darah Damon*</div>
+        </div>
+        <div class="scroll-seal" id="scrollSeal">🩸</div>
+      </div>
+      <div class="scroll-roller" style="margin-top:0"></div>
+    </div>
+    <div class="letter-drop" id="letterDrop">
+      <div class="letter-inside" id="letterInside">
+        <div class="letter-date" id="letterDate"></div>
+        <div class="vamp-photo">
+          <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="vsky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0d0418"/>
+                <stop offset="50%" stop-color="#1a0830"/>
+                <stop offset="100%" stop-color="#2d1248"/>
+              </linearGradient>
+              <radialGradient id="vmoon" cx="75%" cy="20%" r="15%">
+                <stop offset="0%" stop-color="#FFE6A7"/>
+                <stop offset="60%" stop-color="#BB9457" stop-opacity=".7"/>
+                <stop offset="100%" stop-color="#432818" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="vmoonhalo" cx="75%" cy="20%" r="30%">
+                <stop offset="0%" stop-color="#FFE6A7" stop-opacity=".15"/>
+                <stop offset="100%" stop-color="#432818" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="vcastle" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3a1020"/>
+                <stop offset="100%" stop-color="#1a0810"/>
+              </linearGradient>
+              <linearGradient id="vhill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2a1030"/>
+                <stop offset="100%" stop-color="#0d0418"/>
+              </linearGradient>
+              <filter id="vglow"><feGaussianBlur stdDeviation="5" result="b"/><feComposite in="SourceGraphic" in2="b" operator="over"/></filter>
+            </defs>
+            <rect width="340" height="200" fill="url(#vsky)"/>
+            <ellipse cx="255" cy="40" rx="60" ry="55" fill="url(#vmoonhalo)"/>
+            <ellipse cx="255" cy="40" rx="28" ry="26" fill="url(#vmoon)" filter="url(#vglow)"/>
+            <circle cx="255" cy="40" r="22" fill="#FFE6A7" opacity=".9"/>
+            <circle cx="255" cy="40" r="17" fill="#FFF8D0"/>
+            <circle cx="248" cy="34" r="5" fill="#BB9457" opacity=".3"/>
+            <circle cx="262" cy="46" r="3" fill="#BB9457" opacity=".25"/>
+            <circle cx="20"  cy="18" r="1.8" fill="white" opacity=".9"/>
+            <circle cx="60"  cy="10" r="1.2" fill="white" opacity=".7"/>
+            <circle cx="100" cy="22" r="1.5" fill="white" opacity=".8"/>
+            <circle cx="145" cy="8"  r="1.3" fill="white" opacity=".6"/>
+            <circle cx="185" cy="20" r="1"   fill="white" opacity=".5"/>
+            <circle cx="210" cy="55" r="1.5" fill="white" opacity=".7"/>
+            <circle cx="300" cy="15" r="1.8" fill="white" opacity=".9"/>
+            <circle cx="320" cy="60" r="1.2" fill="white" opacity=".6"/>
+            <circle cx="40"  cy="45" r="1"   fill="white" opacity=".5"/>
+            <circle cx="80"  cy="35" r="1.3" fill="white" opacity=".7"/>
+            <circle cx="330" cy="35" r="1.5" fill="white" opacity=".8"/>
+            <ellipse cx="80"  cy="180" rx="160" ry="100" fill="url(#vhill)" opacity=".8"/>
+            <ellipse cx="280" cy="185" rx="180" ry="95"  fill="url(#vhill)" opacity=".7"/>
+            <rect x="58" y="90" width="28" height="80" fill="url(#vcastle)"/>
+            <polygon points="58,90 72,68 86,90" fill="#5a1828"/>
+            <rect x="62" y="60" width="8" height="12" fill="#5a1828"/>
+            <rect x="75" y="58" width="8" height="14" fill="#5a1828"/>
+            <rect x="64" y="100" width="8"  height="10" rx="4" fill="#BB9457" opacity=".8"/>
+            <rect x="64" y="118" width="8"  height="10" rx="4" fill="#BB9457" opacity=".6"/>
+            <rect x="86" y="105" width="60" height="65" fill="url(#vcastle)"/>
+            <rect x="82" y="97"  width="68" height="14" fill="#4a1820"/>
+            <rect x="82"  y="91" width="10" height="10" fill="#4a1820"/>
+            <rect x="96"  y="91" width="10" height="10" fill="#4a1820"/>
+            <rect x="110" y="91" width="10" height="10" fill="#4a1820"/>
+            <rect x="124" y="91" width="10" height="10" fill="#4a1820"/>
+            <rect x="138" y="91" width="10" height="10" fill="#4a1820"/>
+            <rect x="102" y="118" width="26" height="32" rx="13" fill="#BB9457" opacity=".5"/>
+            <rect x="108" y="120" width="14" height="28" rx="7" fill="#FFE6A7" opacity=".4"/>
+            <rect x="146" y="86" width="30" height="84" fill="url(#vcastle)"/>
+            <polygon points="146,86 161,62 176,86" fill="#5a1828"/>
+            <rect x="148" y="55" width="8" height="13" fill="#5a1828"/>
+            <rect x="162" y="53" width="8" height="14" fill="#5a1828"/>
+            <rect x="152" y="96"  width="8" height="10" rx="4" fill="#BB9457" opacity=".7"/>
+            <rect x="152" y="114" width="8" height="10" rx="4" fill="#BB9457" opacity=".5"/>
+            <text x="30"  y="72" font-size="12" opacity=".7">🦇</text>
+            <text x="190" y="78" font-size="10" opacity=".6">🦇</text>
+            <text x="120" y="60" font-size="8"  opacity=".5">🦇</text>
+            <text x="285" y="90" font-size="11" opacity=".65">🦇</text>
+            <rect x="0" y="155" width="340" height="45" fill="url(#vhill)" opacity=".7"/>
+            <ellipse cx="60"  cy="180" rx="90"  ry="30" fill="#1a0830" opacity=".5"/>
+            <ellipse cx="280" cy="185" rx="100" ry="28" fill="#1a0830" opacity=".5"/>
+            <rect x="0" y="185" width="340" height="15" fill="#0d0418"/>
+          </svg>
+          <div class="photo-tag" id="photoTag">🦇 Castle Drac — somewhere dark and cozy 🦇</div>
+        </div>
+        <p class="letter-quote" id="letterQuote"></p>
+        <p class="letter-body"  id="letterBody"></p>
+        <p class="letter-sign">— One and Only - me 🩸</p>
+      </div>
+    </div>
+    <p class="scroll-hint" id="scrollHint">👆 Tap for open this shyt!</p>
+  </div>
+</div>
+
+<!-- S5: FINAL -->
+<div class="screen" id="s5">
+  <div class="final-scene">
+    <svg class="drac-happy" width="100" height="118" viewBox="0 0 130 150" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15,80 Q20,130 10,148 L65,120 L120,148 Q110,130 115,80 Q95,110 65,105 Q35,110 15,80Z" fill="#4a1010"/>
+      <path d="M15,80 Q20,130 10,148 L65,120 L65,105 Q35,110 15,80Z" fill="#6a1818"/>
+      <rect x="32" y="72" width="66" height="55" rx="14" fill="#1a0808"/>
+      <rect x="42" y="82" width="46" height="42" rx="8" fill="#fff8e7"/>
+      <polygon points="58,90 65,95 72,90 65,85" fill="#6F1D1B"/>
+      <circle cx="65" cy="90" r="3.5" fill="#9b2525"/>
+      <ellipse cx="65" cy="48" rx="30" ry="32" fill="#FFE6A7"/>
+      <path d="M35,30 Q45,10 65,18 Q85,10 95,30 Q80,22 65,24 Q50,22 35,30Z" fill="#1a0808"/>
+      <path d="M35,40 Q22,28 26,48 Q30,56 38,52Z" fill="#FFE6A7"/>
+      <path d="M95,40 Q108,28 104,48 Q100,56 92,52Z" fill="#FFE6A7"/>
+      <path d="M35,40 Q25,33 28,46 Q32,52 37,50Z" fill="#e8c090"/>
+      <path d="M95,40 Q105,33 102,46 Q98,52 93,50Z" fill="#e8c090"/>
+      <polygon points="42,20 35,0 50,18" fill="#1a0808"/>
+      <polygon points="88,20 95,0 80,18" fill="#1a0808"/>
+      <path d="M44,44 Q52,36 60,44" stroke="#1a0808" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M70,44 Q78,36 86,44" stroke="#1a0808" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M48,60 Q65,78 82,60" stroke="#cc2020" stroke-width="2.5" fill="rgba(180,50,50,.15)" stroke-linecap="round"/>
+      <rect x="60" y="61" width="5" height="9" rx="2" fill="white"/>
+      <rect x="68" y="61" width="5" height="9" rx="2" fill="white"/>
+      <ellipse cx="42" cy="57" rx="10" ry="6" fill="#e87070" opacity=".5"/>
+      <ellipse cx="88" cy="57" rx="10" ry="6" fill="#e87070" opacity=".5"/>
+      <text x="5" y="30" font-size="14">🩸</text>
+      <text x="105" y="28" font-size="14">🩸</text>
+    </svg>
+    <div class="bubble pop" style="margin-top:14px">Mission complete!! 🎮<br>I'm Proud Of You~ 🦇</div>
+    <h2 class="f-title pop d1">Lo Udah<br><span>Clear Stage!</span> 🏆</h2>
+    <p class="f-sub pop d2">Apapun yang kamu rasain hari ini,<br>Aku selalu ada buat kamu 🧛💕<br><em style="opacity:.6;font-style:normal">*sambil nyesep darah tomat, of course*</em></p>
+    <button class="btn-replay pop d3" onclick="restart()">🔄 Main Lagi!</button>
+  </div>
+</div>
+
+<script>
+let mood=null, scrollOpened=false;
+
+/* stars */
+(()=>{
+  const el=document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');s.className='s';
+    const sz=.5+Math.random()*2.5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*85}%;--d:${1.5+Math.random()*4}s;--dl:${-Math.random()*4}s`;
+    el.appendChild(s);
+  }
+})();
+
+/* bats */
+(()=>{
+  const el=document.getElementById('bats');
+  for(let i=0;i<6;i++){
+    const b=document.createElement('div');b.className='bat';
+    b.textContent='🦇';
+    b.style.cssText=`top:${10+Math.random()*50}%;--sz:${.8+Math.random()*.8}rem;--bd:${8+Math.random()*10}s;--bdelay:${-Math.random()*15}s`;
+    el.appendChild(b);
+  }
+})();
+
+function goTo(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const map={1:'s1',2:'s2','3a':'s3a','3b':'s3b',4:'s4',5:'s5'};
+  const el=document.getElementById(map[n]);
+  el.classList.add('active');
+  el.querySelectorAll('.pop,.slide').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
+  const dm={1:0,2:1,'3a':2,'3b':2,4:3,5:3};
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===dm[n]));
+}
+
+function doFlash(){
+  const f=document.getElementById('flash');
+  f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');
+}
+
+function chooseMood(m){
+  mood=m;doFlash();
+  setTimeout(()=>{
+    if(m==='good'){goTo('3a');spawnCoins();}
+    else{goTo('3b');spawnDrips();}
+  },250);
+}
+
+function spawnCoins(){
+  const el=document.getElementById('coins');el.innerHTML='';
+  const em=['🪙','⭐','✨','💛','🌟','🔥'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');c.className='coin';
+    c.textContent=em[Math.floor(Math.random()*em.length)];
+    c.style.cssText=`--cx:${Math.random()*100}vw;--csz:${1+Math.random()*1.5}rem;--cd:${2.5+Math.random()*3}s;--cdl:${Math.random()*1.5}s`;
+    el.appendChild(c);
+  }
+}
+
+function spawnDrips(){
+  const el=document.getElementById('drips');el.innerHTML='';
+  for(let i=0;i<18;i++){
+    const d=document.createElement('div');d.className='drip';
+    d.style.cssText=`--dx:${Math.random()*100}vw;--dw:${4+Math.random()*8}px;--dh:${40+Math.random()*60}px;--dd:${1.5+Math.random()*2}s;--ddl:${-Math.random()*3}s`;
+    el.appendChild(d);
+  }
+}
+
+function goToScroll(){
+  goTo(4);scrollOpened=false;doFlash();
+  const now=new Date();
+  document.getElementById('letterDate').textContent='📅 '+now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const data=mood==='good'
+    ?{quote:'"Gurl!\nDont EVER! doubt yourself🌟"',body:'Dengerin aku: energy kamu hari ini itu rare banget. Kayak blood type langka gitu. Jaga terus vibes itu, spread ke orang-orang sekitar lo, dan inget — you deserve semua hal baik yang dateng! 🦇✨',tag:'🌟 Castle Nail — celebrating YOU tonight! 🌟'}
+    :{quote:'"Hari ini berat? Its Okay love.\n i can feel it too, nail perna kehilangan kantong blood disaat kelaparan banget!!🦇"',body:'Serius deh vampire sekuat aku aja bisa down tapi aku juga bisa yang namanya bangkit lagi, jangan perna ngerasa kesipian, YOU deserve to be happy person in this world ever after 🩸💕',tag:'🌙 Castle Naila — loml 🌙'};
+  document.getElementById('letterQuote').textContent=data.quote.replace(/\n/g,'\n');
+  document.getElementById('letterBody').textContent=data.body;
+  document.getElementById('photoTag').textContent=data.tag;
+  setTimeout(()=>document.getElementById('scrollTitle').classList.add('show'),350);
+  document.getElementById('scrollSeal').classList.remove('pop');
+  document.getElementById('letterDrop').classList.remove('open');
+  document.getElementById('letterInside').classList.remove('show');
+  document.getElementById('scrollHint').classList.remove('hidden');
+}
+
+function openScroll(){
+  if(scrollOpened)return;
+  scrollOpened=true;
+  document.getElementById('scrollSeal').classList.add('pop');
+  document.getElementById('scrollHint').classList.add('hidden');
+  doFlash();
+  setTimeout(()=>document.getElementById('letterDrop').classList.add('open'),400);
+  setTimeout(()=>document.getElementById('letterInside').classList.add('show'),2300);
+  setTimeout(()=>{doFlash();setTimeout(()=>goTo(5),300);},9500);
+}
+
+function restart(){
+  mood=null;scrollOpened=false;
+  document.getElementById('scrollTitle').classList.remove('show');
+  document.getElementById('scrollSeal').classList.remove('pop');
+  document.getElementById('letterDrop').classList.remove('open');
+  document.getElementById('letterInside').classList.remove('show');
+  document.getElementById('scrollHint').classList.remove('hidden');
+  document.getElementById('coins').innerHTML='';
+  document.getElementById('drips').innerHTML='';
+  doFlash();
+  setTimeout(()=>goTo(1),300);
+}
+</script>
+</body>
+</html>
